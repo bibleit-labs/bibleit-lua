@@ -118,7 +118,7 @@ function TestSDK.testAllRESTOperationsAndSchemasMatchContract()
          end
       end
    end
-   eq(operation_count, 110); eq(#b.operation_names(), operation_count)
+   eq(operation_count, 112); eq(#b.operation_names(), operation_count)
    local count = 0
    for name, schema in pairs(spec.components.schemas) do
       count = count + 1
@@ -127,7 +127,7 @@ function TestSDK.testAllRESTOperationsAndSchemasMatchContract()
       deep(assert(http.decode_body(json.encode(metadata))), schema)
       assert(type(b.models[name]) == "function")
    end
-   eq(count, 139); eq(#b.models.names(), count)
+   eq(count, 142); eq(#b.models.names(), count)
    operations.getLive.path = "/bad"; eq(b.operations().getLive.path, "/lives/{live_id}")
 end
 
@@ -608,6 +608,44 @@ function TestSDK.testBroadcastExactRevisionUsesETagBeyondPortableIntegerRange()
    local exact=result.headers.etag:match('^"setup%-(%d+)"$')
    local cmd=assert(b.broadcast_setup_document_command(id,id,exact,0))
    eq(cmd:string(),"broadcast "..id.." setup "..id.." document 9223372036854775807 0")
+end
+
+
+function TestSDK:testLiveOverlayConditionalCommands()
+   eq(assert(b.get_live_overlay_command("L1")):string(),"LIVE L1 OVERLAY GET")
+   eq(assert(b.set_live_overlay_command("L1","builtin-youtube-stream-link",7)):string(),"LIVE L1 OVERLAY SET builtin-youtube-stream-link 7")
+   eq(assert(b.clear_live_overlay_command("L1","9223372036854775807")):string(),"LIVE L1 OVERLAY CLEAR 9223372036854775807")
+   fails(function() return b.set_live_overlay_command("L1","bad\ncommand",0) end)
+   fails(function() return b.clear_live_overlay_command("L1",-1) end)
+   fails(function() return b.clear_live_overlay_command("L1","9223372036854775808") end)
+end
+function TestSDK:testLiveOverlayTypedReplies()
+   local calls=0
+   local client=assert(b.new_ssh_client(function(cmd)
+      calls=calls+1
+      if cmd:string()=="LIVE L1 OVERLAY GET" then return 'OK live_id=L1 sequence=7 active=true design_id=builtin-translation design_revision=1 name="Translation" future=kept\n' end
+      assert(cmd:string()=="LIVE L1 OVERLAY CLEAR 7")
+      return "OK live_id=L1 sequence=8 active=false\n"
+   end))
+   local value=assert(client:get_live_overlay("L1"));eq(value.sequence,7);eq(value.overlay.design_id,"builtin-translation");eq(value.overlay.youtube_url,nil);eq(value.fields.future,"kept")
+   value=assert(client:clear_live_overlay("L1",7));eq(value.sequence,8);eq(value.overlay,nil);eq(calls,2)
+   fails(function() return ssh("OK live_id=L1 sequence=7 active=true\n"):get_live_overlay("L1") end)
+end
+
+
+function TestSDK:testLiveOverlayRESTNullAndNoRetry()
+   local input=assert(b.models.LiveOverlayInput(object({design_id=json.null})))
+   eq(assert(http.decode_body(json.encode(input))).design_id,json.null)
+   local state=assert(b.models.LiveOverlayState(object({live_id="L1",sequence=7,overlay=json.null})))
+   eq(assert(http.decode_body(json.encode(state))).overlay,json.null)
+   local calls=0
+   local client=assert(b.new_client("svc_fixture",function(req)
+      calls=calls+1;eq(req.method,"PUT");eq(req.url,b.endpoint.."/lives/L1/overlay");eq(req.headers["If-Match"],'"live-7"')
+      local body=assert(http.decode_body(req.body));eq(body.design_id,json.null)
+      return response(412,'{"error":"precondition_failed"}')
+   end))
+   local result,e=client:set_live_overlay("L1",{if_match='"live-7"',json=object({design_id=json.null})})
+   eq(result,nil);assert(e);eq(calls,1)
 end
 
 require("tests.https")

@@ -260,6 +260,22 @@ function M.broadcast_publisher_stop_command(org, id, revision)
       broadcast_number(revision, 1, "9223372036854775807") }) end)
 end
 
+-- Overlay selection is conditional and never starts playback.
+function M.get_live_overlay_command(id)
+   return command("LIVE", id, "OVERLAY", "GET")
+end
+function M.set_live_overlay_command(id, design_id, sequence)
+   return errors.protect(function()
+      util.assert(type(design_id)=="string" and #design_id>0 and #design_id<=64,"invalid overlay design identifier")
+      return build("LIVE", {id or "", "OVERLAY", "SET", design_id, broadcast_number(sequence,0,"9223372036854775807")})
+   end)
+end
+function M.clear_live_overlay_command(id, sequence)
+   return errors.protect(function()
+      return build("LIVE", {id or "", "OVERLAY", "CLEAR", broadcast_number(sequence,0,"9223372036854775807")})
+   end)
+end
+
 M.live_action = {
    info = "INFO",
    stats = "STATS",

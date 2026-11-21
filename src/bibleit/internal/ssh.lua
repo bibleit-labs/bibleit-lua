@@ -286,6 +286,24 @@ local function live_state(f)
        list(f.translations); return out
 end
 local function live_result(r) return { raw = r, live = live_state(single(r)) } end
+local function live_overlay_result(raw)
+   local f=single(raw)
+   local out={live_id=required(f,"live_id"),sequence=number(f,"sequence"),raw=raw,fields=f}
+   if boolean(f,"active") then
+      out.overlay={design_id=required(f,"design_id"),design_revision=number(f,"design_revision"),name=present(f,"name"),youtube_url=f.youtube_url}
+   end
+   return out
+end
+function Client:get_live_overlay(id,ctx)
+   return errors.protect(function() return live_overlay_result(run(self,command.get_live_overlay_command,ctx,id)) end)
+end
+function Client:set_live_overlay(id,design_id,sequence,ctx)
+   return errors.protect(function() return live_overlay_result(run(self,command.set_live_overlay_command,ctx,id,design_id,sequence)) end)
+end
+function Client:clear_live_overlay(id,sequence,ctx)
+   return errors.protect(function() return live_overlay_result(run(self,command.clear_live_overlay_command,ctx,id,sequence)) end)
+end
+
 function Client:create_live(name, ctx)
    return errors.protect(function()
       return live_result(run(self,
