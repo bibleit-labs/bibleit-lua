@@ -127,7 +127,7 @@ function TestSDK.testAllRESTOperationsAndSchemasMatchContract()
       deep(assert(http.decode_body(json.encode(metadata))), schema)
       assert(type(b.models[name]) == "function")
    end
-   eq(count, 146); eq(#b.models.names(), count)
+   eq(count, 148); eq(#b.models.names(), count)
    operations.getLive.path = "/bad"; eq(b.operations().getLive.path, "/lives/{live_id}")
 end
 
@@ -156,6 +156,10 @@ function TestSDK.testWorkspaceResponseMetadataDoesNotExpandOrdinaryOAuthAuthorit
    for _, name in ipairs({"McpOAuthScope", "OAuthGrantedScope"}) do
       local scopes = assert(b.models.schema(name)).enum
       eq(contains(scopes, "broadcast.get"), true)
+      for _, scope in ipairs({"broadcast.setup.create", "broadcast.setup.rename"}) do
+         eq(contains(scopes, scope), true)
+         eq(contains(b.models.schema("OAuthScope").enum, scope), false)
+      end
       eq(contains(scopes, "broadcast.manage"), false)
       eq(contains(scopes, "broadcast.publish"), false)
    end
@@ -170,11 +174,11 @@ function TestSDK.testWorkspaceResponseMetadataDoesNotExpandOrdinaryOAuthAuthorit
    local binding = assert(b.models.schema("McpWorkspacePermission"))
    eq(binding.additionalProperties, false)
    deep(binding.required, array({"organization_id", "name", "scopes"}))
-   eq(binding.properties.scopes.items.const, "broadcast.get")
-   eq(binding.properties.scopes.minItems, 1); eq(binding.properties.scopes.maxItems, 1)
+   deep(binding.properties.scopes.items.enum, array({"broadcast.get", "broadcast.setup.create", "broadcast.setup.rename"}))
+   eq(binding.properties.scopes.minItems, 1); eq(binding.properties.scopes.maxItems, 3)
 
    -- Constructors retain exact data rather than treating a profile as authority.
-   local wire = '{"scopes":["identity.read","broadcast.get"],"workspace_permissions":[{"organization_id":"00000000-0000-4000-8000-000000000001","name":"Synthetic workspace","scopes":["broadcast.get"]}]}'
+   local wire = '{"scopes":["identity.read","broadcast.get"],"workspace_permissions":[{"organization_id":"00000000-0000-4000-8000-000000000001","name":"Synthetic workspace","scopes":["broadcast.get","broadcast.setup.create","broadcast.setup.rename"]}]}'
    local decoded = assert(response(200, wire):decode())
    local typed = assert(b.models.McpOAuthProbe(decoded))
    deep(typed, decoded)
