@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-11-30
+
+- Recognize Studio draft creation and rename in workspace OAuth responses and preserve exact revision bounds when encoding JSON on older Lua runtimes.
+
 ## 0.1.1 — 2026-11-20
 
 - Refresh the exported schema catalogue for explicitly consented MCP workspace
