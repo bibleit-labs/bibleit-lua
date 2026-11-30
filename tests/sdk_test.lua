@@ -124,7 +124,7 @@ function TestSDK.testAllRESTOperationsAndSchemasMatchContract()
       count = count + 1
       local metadata = assert(b.models.schema(name))
       deep(metadata, schema)
-      deep(assert(http.decode_body(json.encode(metadata))), schema)
+      deep(assert(http.decode_body(http.encode_body(metadata))), schema)
       assert(type(b.models[name]) == "function")
    end
    eq(count, 148); eq(#b.models.names(), count)
