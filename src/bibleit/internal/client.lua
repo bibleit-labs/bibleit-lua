@@ -44,7 +44,7 @@ function Client:call(name, params, options, ctx)
       local content_type = options.content_type
       local length = options.content_length
       if options.json ~= nil then
-         local ok; ok, body = pcall(json.encode, options.json); if not ok then errors.raise(tostring(body)) end
+         local ok; ok, body = pcall(http.encode_body, options.json); if not ok then errors.raise(tostring(body)) end
          content_type = content_type or "application/json"; length = #body
       elseif body ~= nil then
          util.assert(type(body) == "string" or type(body) == "table" and type(body.read) == "function",

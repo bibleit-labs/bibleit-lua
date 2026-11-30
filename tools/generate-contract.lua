@@ -16,6 +16,9 @@ local function literal(value)
    local kind = type(value)
    if value == json.null then return 'require("dkjson").null' end
    if kind == "string" then return string.format("%q", value) end
+   if kind == "number" and value % 1 == 0 and math.abs(value) <= 9007199254740991 then
+      return string.format("%.0f", value)
+   end
    if kind == "number" or kind == "boolean" then return tostring(value) end
    assert(kind == "table", "unsupported JSON value")
    local values = {}

@@ -4,6 +4,28 @@ local context = require("bibleit.context")
 local utf8 = require("bibleit.internal.utf8")
 local M = {}
 
+-- Lua 5.1, 5.2 and LuaJIT stringify some exactly representable integers with
+-- too few digits. dkjson accepts a custom writer for individual JSON values.
+local exact_integer = { __tojson = function(v) return string.format("%.0f", v[1]) end }
+local function exact_numbers(value, seen)
+   if type(value) == "number" and math.abs(value) <= 9007199254740991 and
+      value % 1 == 0 and tonumber(tostring(value)) ~= value then
+      return setmetatable({value}, exact_integer)
+   end
+   if type(value) ~= "table" then return value end
+   local mt = getmetatable(value)
+   if mt and mt.__tojson then return value end
+   if seen[value] then return seen[value] end
+   local copy = {}
+   seen[value] = copy
+   for key, child in pairs(value) do copy[key] = exact_numbers(child, seen) end
+   return setmetatable(copy, mt)
+end
+
+function M.encode_body(value)
+   return json.encode(exact_numbers(value, {}))
+end
+
 -- Translate the library's position/error returns at the HTTP decoding boundary.
 function M.decode_body(data)
    if type(data) ~= "string" or not utf8.valid_utf8(data) then return nil, errors.invalid("invalid JSON response") end

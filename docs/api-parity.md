@@ -214,7 +214,7 @@ the schema representations below. Go-specific methods need documented Lua equiva
 | `Client.ReadPersonalBookPages` | `read_personal_book_pages` |
 | `Client.ReadBookPages` | `read_book_pages` |
 
-## Schema representations (146)
+## Schema representations (148)
 
 Wire fields, nullability, enums and union semantics are represented through Lua
 tables and schema metadata; generated Go conversion helpers map to the documented
@@ -293,6 +293,8 @@ Lua constructor/union helpers.
 | `LiveWorkspacePut` | Implemented |
 | `McpBroadcastChannel` | Implemented |
 | `McpBroadcastError` | Implemented |
+| `McpBroadcastSetupDraft` | Implemented |
+| `McpBroadcastSetupRenameResult` | Implemented |
 | `McpBroadcastSetupSummary` | Implemented |
 | `McpOAuthMetadata` | Implemented |
 | `McpOAuthProbe` | Implemented |
