@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-12-08
+
+- Recognize signed default-scene edit consent in workspace responses. Ordinary OAuth request scopes are unchanged.
+
 ## 0.1.2 — 2026-11-30
 
 - Recognize Studio draft creation and rename in workspace OAuth responses and preserve exact revision bounds when encoding JSON on older Lua runtimes.
