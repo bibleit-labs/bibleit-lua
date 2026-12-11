@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 — 2026-12-11
+
+- Recognize workspace consent for signed Studio Setup deletion in MCP responses.
+
 ## 0.1.4 — 2026-12-11
 
 - Recognize workspace consent for signed Studio Setup saves in MCP responses.
