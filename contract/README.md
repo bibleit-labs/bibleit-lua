@@ -23,14 +23,12 @@ contain MCP-only staging/rename scopes; ordinary request `OAuthScope` remains
 separate. Constructors preserve representation and do not confer permission or
 perform runtime schema validation. Existing wire JSON and table shapes are unchanged.
 
-The current snapshot includes the signed Setup save bridge from server PR #178,
-SHA-256 `393c87269115a7abc0170b3045df0029af8009009b9ba8643a359aa47c31413a`.
-Ordinary OAuth request scope metadata and all REST operation bindings stay
-unchanged. Consumers performing strict validation against exported `model.schema`
-metadata need this updated catalogue before processing expanded responses.
-Representation-preserving constructors still perform no authorization or runtime
-schema validation. Updating the package does not enable Broadcast or upgrade a grant.
+The current snapshot includes the signed Setup deletion bridge from server PR #180,
+SHA-256 `7a36a1a8d4a53e4408cf0985ab30ab3f55f7df231984517553e8dd21abe23e7d`.
+Consumers validating responses against `models.schema` need the updated scope
+catalogue before processing grants with deletion consent.
 
 Workspace scope lists require `broadcast.get` and may include
-`broadcast.setup.create`, `broadcast.setup.rename`, `broadcast.setup.default_scene` and `broadcast.setup.save` independently. These response
-values describe consent for one workspace.
+`broadcast.setup.create`, `broadcast.setup.rename`, `broadcast.setup.default_scene`,
+`broadcast.setup.save` and `broadcast.setup.delete`. Each write scope requires
+its own consent for the selected workspace.
