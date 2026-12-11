@@ -13177,6 +13177,1818 @@
           }
         }
       }
+    },
+    "/oauth/mcp/broadcast/prepare_setup_download": {
+      "post": {
+        "operationId": "prepareMcpBroadcastSetupDownload",
+        "summary": "Prepare a private Studio Setup download",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Available only to the configured private download client with `identity.read` and `broadcast.get`. Pins the Setup revision in the consented workspace. The HTTPS link expires after two minutes. Redemption requires the issuing recipient’s Bibleit browser session and current OAuth and workspace access.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "setup_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740990
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "setup_id",
+                  "expected_revision"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Short-lived recipient-bound HTTPS link and expiry in Unix seconds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "url",
+                    "expires_at"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://",
+                      "maxLength": 8192
+                    },
+                    "expires_at": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/get_setup_scenes": {
+      "post": {
+        "operationId": "getMcpBroadcastSetupScenes",
+        "summary": "Read saved scenes for a Studio Setup",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Read the saved default scene ID, ordered scene IDs, names, enabled states and revision for one Setup in the explicitly consented workspace. Requires current Studio read authority and an MCP-audience grant with `identity.read` and `broadcast.get`. No source, layer, media, playback or publishing data is returned. Scene edit consent is unnecessary.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "setup_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "setup_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bounded authorized workspace read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastSetupScenes"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/prepare_setup_duplicate": {
+      "post": {
+        "operationId": "prepareMcpSetupDuplicate",
+        "summary": "Prepare a signed Setup duplication",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get",
+              "broadcast.setup.create"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get",
+          "broadcast.setup.create"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Prepare a signed Setup duplication. Requires `identity.read`, `broadcast.get` and `broadcast.setup.create`, explicit draft-create consent for the workspace and current Studio read and create permissions. The signed request binds the source Setup, its revision and the exact UTF-8 bytes of the copy name. Use the original request ID for status and exact replay.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "setup_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740990
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "Copy name, at most 160 UTF-8 bytes."
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "setup_id",
+                  "expected_revision",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Prepare a signed Setup duplication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "minLength": 1,
+                      "maxLength": 768
+                    },
+                    "expires_at": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Unix time in seconds"
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "expires_at"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The recovery epoch has changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_after_recovery"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The observed draft revision is stale",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "stale_revision"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/commit_setup_duplicate": {
+      "post": {
+        "operationId": "commitMcpSetupDuplicate",
+        "summary": "Commit or replay a signed Setup duplication",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get",
+              "broadcast.setup.create"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get",
+          "broadcast.setup.create"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Commit or replay a signed Setup duplication. Requires `identity.read`, `broadcast.get` and `broadcast.setup.create`, explicit draft-create consent for the workspace and current Studio read and create permissions. The signed request binds the source Setup, its revision and the exact UTF-8 bytes of the copy name. Use the original request ID for status and exact replay.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "minLength": 1,
+                    "maxLength": 768
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "Copy name, at most 160 UTF-8 bytes."
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "request_id",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Commit or replay a signed Setup duplication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "result_state": {
+                      "type": "string",
+                      "enum": [
+                        "applied",
+                        "rejected",
+                        "applied_receipt_expired",
+                        "rejected_receipt_expired"
+                      ]
+                    },
+                    "applied": {
+                      "type": "boolean"
+                    },
+                    "terminal": {
+                      "type": "boolean"
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "result_state",
+                    "applied",
+                    "terminal",
+                    "replayed"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Payload mismatch or recovery epoch change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_after_recovery",
+                        "request_mismatch"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The unused ticket expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "request_expired"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable or commit outcome unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "temporarily_unavailable",
+                        "outcome_unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/get_setup_duplicate_status": {
+      "post": {
+        "operationId": "getMcpSetupDuplicateStatus",
+        "summary": "Read the status of the original Setup duplication intent",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get",
+              "broadcast.setup.create"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get",
+          "broadcast.setup.create"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Read the status of the original Setup duplication intent. Requires `identity.read`, `broadcast.get` and `broadcast.setup.create`, explicit draft-create consent for the workspace and current Studio read and create permissions. The signed request binds the source Setup, its revision and the exact UTF-8 bytes of the copy name. Use the original request ID for status and exact replay.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "minLength": 1,
+                    "maxLength": 768
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "request_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read the status of the original Setup duplication intent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "result_state": {
+                      "type": "string",
+                      "enum": [
+                        "not_seen",
+                        "request_expired",
+                        "applied",
+                        "rejected",
+                        "applied_receipt_expired",
+                        "rejected_receipt_expired"
+                      ]
+                    },
+                    "applied": {
+                      "type": "boolean"
+                    },
+                    "terminal": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "result_state",
+                    "applied",
+                    "terminal"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The recovery epoch has changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_after_recovery"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/prepare_setup_save": {
+      "post": {
+        "operationId": "prepareMcpBroadcastSetupSave",
+        "summary": "Prepare a revision-checked save of an existing Setup",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get",
+              "broadcast.setup.save"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get",
+          "broadcast.setup.save"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Prepare a revision-checked save of an existing Setup. Requires `identity.read`, `broadcast.get`, `broadcast.setup.save`, explicit edit consent for the selected workspace and current Studio update authority.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "setup_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740990
+                  },
+                  "payload_bytes": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 1048576
+                  },
+                  "payload_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$",
+                    "minLength": 64,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "setup_id",
+                  "expected_revision",
+                  "payload_bytes",
+                  "payload_sha256"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Prepare a revision-checked save of an existing Setup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "minLength": 1,
+                      "maxLength": 768
+                    },
+                    "expires_at": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Unix time in seconds"
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "expires_at"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The recovery epoch has changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_after_recovery"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The observed draft revision is stale",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "stale_revision"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/get_setup_save_status": {
+      "post": {
+        "operationId": "getMcpBroadcastSetupSaveStatus",
+        "summary": "Check a signed Setup save receipt",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get",
+              "broadcast.setup.save"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get",
+          "broadcast.setup.save"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Check a signed Setup save receipt. Requires `identity.read`, `broadcast.get`, `broadcast.setup.save`, explicit edit consent for the selected workspace and current Studio update authority.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "minLength": 1,
+                    "maxLength": 768
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "request_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Check a signed Setup save receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "result_state": {
+                      "type": "string",
+                      "enum": [
+                        "not_seen",
+                        "request_expired",
+                        "applied",
+                        "rejected",
+                        "applied_receipt_expired",
+                        "rejected_receipt_expired"
+                      ]
+                    },
+                    "applied": {
+                      "type": "boolean"
+                    },
+                    "terminal": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "result_state",
+                    "applied",
+                    "terminal"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The recovery epoch has changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_after_recovery"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/begin_setup_save_transfer": {
+      "post": {
+        "operationId": "beginMcpBroadcastSetupSaveTransfer",
+        "summary": "Begin a signed Setup save transfer",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get",
+              "broadcast.setup.save"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get",
+          "broadcast.setup.save"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Begin a signed Setup save transfer. Requires `identity.read`, `broadcast.get`, `broadcast.setup.save`, explicit edit consent for the selected workspace and current Studio update authority.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "minLength": 1,
+                    "maxLength": 768
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "request_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Begin a signed Setup save transfer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpSetupSaveTransferProgress"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Invalid chunk sequence, incomplete buffer, payload mismatch or recovery epoch change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_after_recovery",
+                        "request_mismatch",
+                        "invalid_offset",
+                        "incomplete_upload",
+                        "chunk_conflict"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The unused ticket expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "request_expired"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable or commit outcome unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "temporarily_unavailable",
+                        "outcome_unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/inspect_setup_save_transfer": {
+      "post": {
+        "operationId": "inspectMcpBroadcastSetupSaveTransfer",
+        "summary": "Inspect a signed Setup save transfer",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get",
+              "broadcast.setup.save"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get",
+          "broadcast.setup.save"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Inspect a signed Setup save transfer. Requires `identity.read`, `broadcast.get`, `broadcast.setup.save`, explicit edit consent for the selected workspace and current Studio update authority.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "minLength": 1,
+                    "maxLength": 768
+                  },
+                  "transfer_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "request_id",
+                  "transfer_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inspect a signed Setup save transfer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpSetupSaveTransferProgress"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Invalid chunk sequence, incomplete buffer, payload mismatch or recovery epoch change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_after_recovery",
+                        "request_mismatch",
+                        "invalid_offset",
+                        "incomplete_upload",
+                        "chunk_conflict"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The unused ticket expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "request_expired"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable or commit outcome unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "temporarily_unavailable",
+                        "outcome_unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/append_setup_save_transfer": {
+      "post": {
+        "operationId": "appendMcpBroadcastSetupSaveTransfer",
+        "summary": "Append a signed Setup save transfer",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get",
+              "broadcast.setup.save"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get",
+          "broadcast.setup.save"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Append a signed Setup save transfer. Requires `identity.read`, `broadcast.get`, `broadcast.setup.save`, explicit edit consent for the selected workspace and current Studio update authority.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "minLength": 1,
+                    "maxLength": 768
+                  },
+                  "transfer_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1048575
+                  },
+                  "data_base64": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 4096,
+                    "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "request_id",
+                  "transfer_id",
+                  "offset",
+                  "data_base64"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Append a signed Setup save transfer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "next_offset": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1048576
+                    },
+                    "received_bytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1048576
+                    }
+                  },
+                  "required": [
+                    "next_offset",
+                    "received_bytes"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Invalid chunk sequence, incomplete buffer, payload mismatch or recovery epoch change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_after_recovery",
+                        "request_mismatch",
+                        "invalid_offset",
+                        "incomplete_upload",
+                        "chunk_conflict"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The unused ticket expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "request_expired"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable or commit outcome unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "temporarily_unavailable",
+                        "outcome_unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/commit_setup_save_transfer": {
+      "post": {
+        "operationId": "commitMcpBroadcastSetupSaveTransfer",
+        "summary": "Commit a signed Setup save transfer",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get",
+              "broadcast.setup.save"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get",
+          "broadcast.setup.save"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Commit a signed Setup save transfer. Requires `identity.read`, `broadcast.get`, `broadcast.setup.save`, explicit edit consent for the selected workspace and current Studio update authority.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "minLength": 1,
+                    "maxLength": 768
+                  },
+                  "transfer_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "request_id",
+                  "transfer_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Commit a signed Setup save transfer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "result_state": {
+                      "type": "string",
+                      "enum": [
+                        "applied",
+                        "rejected",
+                        "applied_receipt_expired",
+                        "rejected_receipt_expired"
+                      ]
+                    },
+                    "applied": {
+                      "type": "boolean"
+                    },
+                    "terminal": {
+                      "type": "boolean"
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "result_state",
+                    "applied",
+                    "terminal",
+                    "replayed"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Invalid chunk sequence, incomplete buffer, payload mismatch or recovery epoch change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_after_recovery",
+                        "request_mismatch",
+                        "invalid_offset",
+                        "incomplete_upload",
+                        "chunk_conflict"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The unused ticket expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "request_expired"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable or commit outcome unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "temporarily_unavailable",
+                        "outcome_unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/mcp/broadcast/abort_setup_save_transfer": {
+      "post": {
+        "operationId": "abortMcpBroadcastSetupSaveTransfer",
+        "summary": "Abort a signed Setup save transfer",
+        "tags": [
+          "OAuth"
+        ],
+        "servers": [
+          {
+            "url": "https://bibleit.app"
+          }
+        ],
+        "security": [
+          {
+            "delegatedOAuth": [
+              "identity.read",
+              "broadcast.get",
+              "broadcast.setup.save"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity.read",
+          "broadcast.get",
+          "broadcast.setup.save"
+        ],
+        "x-oauth-protocol": true,
+        "x-fern-server-name": "protocol",
+        "x-fern-explorer": false,
+        "description": "Abort a signed Setup save transfer. Requires `identity.read`, `broadcast.get`, `broadcast.setup.save`, explicit edit consent for the selected workspace and current Studio update authority.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "minLength": 1,
+                    "maxLength": 768
+                  },
+                  "transfer_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  }
+                },
+                "required": [
+                  "organization_id",
+                  "request_id",
+                  "transfer_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Abort a signed Setup save transfer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "aborted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "aborted"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed MCP bridge error; 401 invalid_token, 403 insufficient_scope/access_denied, 404 disabled/not_found, 413 response_too_large, 429 rate_limited with Retry-After, 503 temporarily_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpBroadcastError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Invalid chunk sequence, incomplete buffer, payload mismatch or recovery epoch change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_after_recovery",
+                        "request_mismatch",
+                        "invalid_offset",
+                        "incomplete_upload",
+                        "chunk_conflict"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The unused ticket expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "request_expired"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable or commit outcome unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "temporarily_unavailable",
+                        "outcome_unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -18124,7 +19936,8 @@
           "broadcast.get",
           "broadcast.setup.create",
           "broadcast.setup.rename",
-          "broadcast.setup.default_scene"
+          "broadcast.setup.default_scene",
+          "broadcast.setup.save"
         ],
         "description": "Scopes advertised by the MCP resource issuer. Preparation scopes require explicit client approval and new consent; existing grants remain unchanged. This is separate from ordinary REST authorization scopes."
       },
@@ -18147,7 +19960,8 @@
           "broadcast.get",
           "broadcast.setup.create",
           "broadcast.setup.rename",
-          "broadcast.setup.default_scene"
+          "broadcast.setup.default_scene",
+          "broadcast.setup.save"
         ],
         "description": "Response-only scope vocabulary for an owner inspecting existing REST or MCP grants. Does not allow MCP-only scopes in ordinary REST authorization requests."
       },
@@ -19670,11 +21484,12 @@
                 "broadcast.get",
                 "broadcast.setup.create",
                 "broadcast.setup.rename",
-                "broadcast.setup.default_scene"
+                "broadcast.setup.default_scene",
+                "broadcast.setup.save"
               ]
             },
             "minItems": 1,
-            "maxItems": 4,
+            "maxItems": 5,
             "uniqueItems": true,
             "contains": {
               "const": "broadcast.get"
@@ -19709,11 +21524,12 @@
                 "broadcast.get",
                 "broadcast.setup.create",
                 "broadcast.setup.rename",
-                "broadcast.setup.default_scene"
+                "broadcast.setup.default_scene",
+                "broadcast.setup.save"
               ]
             },
             "minItems": 1,
-            "maxItems": 4,
+            "maxItems": 5,
             "uniqueItems": true,
             "contains": {
               "const": "broadcast.get"
@@ -19975,6 +21791,109 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 1024
+          }
+        },
+        "required": [
+          "transfer_id",
+          "payload_bytes",
+          "chunk_bytes",
+          "conflict",
+          "next_offset",
+          "received_bytes"
+        ]
+      },
+      "McpBroadcastSetupScenes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "default_scene_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+            "maxLength": 64
+          },
+          "scenes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "enabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "enabled"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "revision",
+          "default_scene_id",
+          "scenes"
+        ]
+      },
+      "McpSetupSaveTransferProgress": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "transfer_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+          },
+          "payload_bytes": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1048576
+          },
+          "chunk_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3072
+          },
+          "conflict": {
+            "type": "boolean"
+          },
+          "next_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1048576
+          },
+          "received_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1048576
           }
         },
         "required": [
