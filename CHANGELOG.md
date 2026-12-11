@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 — 2026-12-11
+
+- Recognize workspace consent for signed Studio Setup saves in MCP responses.
+
 ## 0.1.3 — 2026-12-08
 
 - Recognize signed default-scene edit consent in workspace responses. Ordinary OAuth request scopes are unchanged.
