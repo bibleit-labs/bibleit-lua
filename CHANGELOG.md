@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 — 2026-12-15
+
+- Recognize separate workspace consent for testing, going live and ending Studio events in MCP responses.
+
 ## 0.1.6 — 2026-12-14
 
 - Recognize workspace consent for Studio event creation and attachment in MCP responses.
