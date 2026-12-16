@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 — 2026-12-16
+
+- Recognize separate workspace consent for stopping a Studio publisher and support up to twelve workspace scopes.
+
 ## 0.1.7 — 2026-12-15
 
 - Recognize separate workspace consent for testing, going live and ending Studio events in MCP responses.
