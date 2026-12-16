@@ -148,6 +148,14 @@ function TestSDK.testGrantResponseScopesUseSeparateMetadata()
    deep(assert(http.decode_body(json.encode(typed))), decoded)
 end
 
+function TestSDK.testPublisherDeliveryOutcomeIsOptional()
+   local publisher = assert(b.models.schema("BroadcastPublisher"))
+   deep(publisher.properties.delivery_status.enum, {"failed", "exited_zero"})
+   for _, name in ipairs(publisher.required) do
+      eq(name == "delivery_status", false)
+   end
+end
+
 function TestSDK.testWorkspaceResponseMetadataDoesNotExpandOrdinaryOAuthAuthority()
    local function contains(values, expected)
       for _, value in ipairs(values) do if value == expected then return true end end

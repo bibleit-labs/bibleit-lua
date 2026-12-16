@@ -23,8 +23,11 @@ contain MCP-only staging/rename scopes; ordinary request `OAuthScope` remains
 separate. Constructors preserve representation and do not confer permission or
 perform runtime schema validation. Existing wire JSON and table shapes are unchanged.
 
-The current snapshot includes the signed publisher stop bridge from server PR #187,
-SHA-256 `0a58a01b0697fc44b5349bc5e744fe4f01ea395a6415f67ef4622e23b573f702`.
+The current snapshot includes optional publisher `delivery_status`. The
+values `failed` and `exited_zero` describe local process exit. Missing
+evidence leaves the outcome unknown even after confirmed shutdown.
+Contract
+SHA-256 `f7b17bc733e26403674f542a359d62d97b5265561c4d1b1a8302e2024adb26d7`.
 Consumers validating responses against `models.schema` need the updated scope
 catalogue before processing grants with publisher stop consent.
 
