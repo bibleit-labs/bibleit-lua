@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9 — 2026-12-18
+
+- Expose optional publisher delivery status independently of confirmed shutdown. Missing evidence leaves delivery unknown.
+
 ## 0.1.8 — 2026-12-16
 
 - Recognize separate workspace consent for stopping a Studio publisher and support up to twelve workspace scopes.

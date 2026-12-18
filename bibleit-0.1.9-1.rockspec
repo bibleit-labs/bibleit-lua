@@ -1,9 +1,9 @@
 rockspec_format = "3.0"
 package = "bibleit"
-version = "0.1.8-1"
+version = "0.1.9-1"
 source = {
    url = "git+https://github.com/bibleit-labs/bibleit-lua.git",
-   tag = "v0.1.8",
+   tag = "v0.1.9",
 }
 description = {
    summary = "Bring Bibleit’s Bible reading and live Scripture sharing into your Lua applications.",
